@@ -1,4 +1,6 @@
 # MindTrace
+<img width="1918" height="606" alt="image" src="https://github.com/user-attachments/assets/293a0499-ce57-4de2-ab55-dda3dc0a6ed1" />
+<img width="1916" height="626" alt="image" src="https://github.com/user-attachments/assets/a7a4e182-fa83-47d4-a9db-440ed6244938" />
 
 <div align="center">
 
