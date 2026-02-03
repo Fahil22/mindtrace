@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Cinematic dark theme */
+  --background: 222.2 84% 4.9%;
+  --foreground: 210 40% 98%;
+
+  --card: 222.2 84% 6%;
+  --card-foreground: 210 40% 98%;
+
+  --popover: 222.2 84% 6%;
+  --popover-foreground: 210 40% 98%;
+
+  --primary: 210 100% 50%;
+  --primary-foreground: 222.2 84% 4.9%;
+
+  --secondary: 217.2 32.6% 17.5%;
+  --secondary-foreground: 210 40% 98%;
+
+  --muted: 217.2 32.6% 15%;
+  --muted-foreground: 215 20.2% 65.1%;
+
+  --accent: 217.2 32.6% 17.5%;
+  --accent-foreground: 210 40% 98%;
+
+  --destructive: 0 62.8% 50.6%;
+
+  --border: 217.2 32.6% 17.5%;
+  --input: 217.2 32.6% 17.5%;
+  --ring: 212.7 26.8% 83.9%;
+
+  /* Span type colors - vibrant */
+  --span-thought: 280 90% 65%;      /* Purple */
+  --span-action: 200 100% 55%;       /* Blue */
+  --span-observation: 140 80% 50%;   /* Green */
+  --span-error: 0 80% 60%;           /* Red */
+
+  /* Glow effects */
+  --glow-thought: rgba(167, 139, 250, 0.4);
+  --glow-action: rgba(59, 130, 246, 0.4);
+  --glow-observation: rgba(34, 197, 94, 0.4);
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--secondary));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary));
+}
+
+/* Timeline span styles */
+.span-thought {
+  --glow-color: var(--glow-thought);
+  background: linear-gradient(135deg, hsl(var(--span-thought)) 0%, hsl(280 70% 45%) 100%);
+}
+
+.span-action {
+  --glow-color: var(--glow-action);
+  background: linear-gradient(135deg, hsl(var(--span-action)) 0%, hsl(200 80% 40%) 100%);
+}
+
+.span-observation {
+  --glow-color: var(--glow-observation);
+  background: linear-gradient(135deg, hsl(var(--span-observation)) 0%, hsl(140 60% 35%) 100%);
+}
+
+/* Timeline track */
+.timeline-track {
+  background: linear-gradient(90deg, 
+    hsl(var(--secondary)) 0%, 
+    hsl(var(--muted)) 50%, 
+    hsl(var(--secondary)) 100%
+  );
+}
+
+/* Playhead */
+.playhead {
+  background: linear-gradient(180deg, 
+    hsl(var(--primary)) 0%, 
+    hsl(210 100% 70%) 100%
+  );
+  box-shadow: 0 0 10px hsl(var(--primary) / 0.6);
+}
