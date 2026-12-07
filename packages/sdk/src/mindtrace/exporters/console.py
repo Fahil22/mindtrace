@@ -33,10 +33,8 @@ class ConsoleExporter(BaseExporter):
         Args:
             service_formatter: Optional custom formatter for output
         """
-        self._exporter = OTELConsoleExporter(
-            service_name_filter=None,
-            formatter=service_formatter,
-        )
+        kwargs = {"formatter": service_formatter} if service_formatter else {}
+        self._exporter = OTELConsoleExporter(**kwargs)
     
     def get_otel_exporter(self) -> "SpanExporter":
         """Get the underlying OTEL ConsoleSpanExporter."""

@@ -27,7 +27,7 @@
 | 📊 **OTEL Compliant** | Full OpenTelemetry GenAI semantic conventions |
 | ⚡ **Real-time Streaming** | WebSocket-based live trace updates |
 | 🎬 **Timeline Scrubber** | Video-editor-style span visualization |
-| 🔀 **Time-Travel Debug** | Fork and replay agent states |
+| 🔀 **Time-Travel Debug** | Fork agent state at any span |
 | 🔒 **PII Masking** | Built-in sensitive data protection |
 
 ## Quick Start
@@ -35,11 +35,11 @@
 ### Installation
 
 ```bash
-# Install the SDK
-pip install mindtrace
+# Install the SDK from GitHub
+pip install "git+https://github.com/Fahil22/mindtrace.git#subdirectory=packages/sdk"
 
 # Or from source
-git clone https://github.com/YOUR_USERNAME/mindtrace.git
+git clone https://github.com/Fahil22/mindtrace.git
 cd mindtrace/packages/sdk
 pip install -e .
 ```
@@ -108,8 +108,7 @@ mindtrace/
 │   ├── sdk/          # Python SDK - decorators, context managers, exporters
 │   ├── server/       # FastAPI Backend - OTLP collector, DuckDB storage
 │   └── ui/           # Next.js Frontend - timeline visualization
-├── examples/         # Example agent integrations
-└── docs/             # Documentation
+└── examples/         # Example agent integrations
 ```
 
 ## PII Masking
@@ -131,13 +130,17 @@ configure(
 
 ## Documentation
 
-- [SDK Reference](docs/sdk.md)
-- [API Documentation](docs/api.md)
-- [Deployment Guide](docs/deployment.md)
+- [SDK](packages/sdk/README.md)
+- [Server](packages/server/README.md)
+- [Examples](examples/README.md)
 
 ## Contributing
 
 Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
+## Status
+
+Alpha (v0.1.0). The SDK test suite passes (`cd packages/sdk && pytest`); the server test suite is being realigned with the current API.
 
 ## License
 

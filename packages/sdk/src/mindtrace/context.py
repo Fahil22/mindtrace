@@ -5,6 +5,7 @@ Provides the MindTracer class for explicit span management with
 support for state capturing and time-travel debugging.
 """
 
+import copy
 from contextlib import contextmanager
 from typing import Any, Dict, Generator, Optional
 import uuid
@@ -333,8 +334,8 @@ class MindTracer:
             The state value or entire state dict
         """
         if key:
-            return self._state.get(key)
-        return self._state.copy()
+            return copy.deepcopy(self._state.get(key))
+        return copy.deepcopy(self._state)
     
     def clear_state(self) -> None:
         """Clear all state."""

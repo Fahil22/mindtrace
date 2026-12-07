@@ -4,6 +4,7 @@ Tests for MindTrace SDK - Exporters
 Tests for Console, File, and HTTP exporters.
 """
 
+import io
 import pytest
 import tempfile
 import os
@@ -15,85 +16,68 @@ from mindtrace.exporters.file import FileExporter
 from mindtrace.exporters.http import HTTPExporter, SimpleHTTPExporter
 
 
+def _emit_span(span_exporter, name="test span"):
+    """Run one real span through an OTEL span exporter."""
+    from opentelemetry.sdk.trace import TracerProvider
+    from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+
+    provider = TracerProvider()
+    provider.add_span_processor(SimpleSpanProcessor(span_exporter))
+    with provider.get_tracer("mindtrace-tests").start_as_current_span(name):
+        pass
+    provider.shutdown()
+
+
 class TestConsoleExporter:
     """Tests for ConsoleExporter."""
-    
+
     def test_initialization(self):
         """Should initialize with defaults."""
         exporter = ConsoleExporter()
-        assert exporter is not None
-    
-    def test_export_prints(self, capsys):
-        """Should print spans to console."""
-        exporter = ConsoleExporter()
-        
-        spans = [
-            {
-                "traceId": "a" * 32,
-                "spanId": "b" * 16,
-                "name": "test span",
-            }
-        ]
-        
-        exporter.export(spans)
-        
-        captured = capsys.readouterr()
-        assert "test span" in captured.out or len(captured.out) > 0
-    
-    def test_export_returns_true(self):
-        """export() should return success."""
-        exporter = ConsoleExporter()
-        result = exporter.export([{"name": "test"}])
-        assert result is True
+        assert exporter.get_otel_exporter() is not None
+
+    def test_export_prints(self):
+        """Should write exported spans to its output stream."""
+        span_exporter = ConsoleExporter().get_otel_exporter()
+        span_exporter.out = io.StringIO()
+        _emit_span(span_exporter, "test span")
+        assert "test span" in span_exporter.out.getvalue()
+
+    def test_custom_formatter(self):
+        """Should use a custom formatter when given."""
+        span_exporter = ConsoleExporter(
+            service_formatter=lambda span: f"SPAN:{span.name}\n"
+        ).get_otel_exporter()
+        span_exporter.out = io.StringIO()
+        _emit_span(span_exporter, "formatted")
+        assert "SPAN:formatted" in span_exporter.out.getvalue()
 
 
 class TestFileExporter:
     """Tests for FileExporter."""
-    
-    @pytest.fixture
-    def temp_file(self):
-        """Create a temporary file."""
-        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
-            path = f.name
-        yield path
-        if os.path.exists(path):
-            os.unlink(path)
-    
-    def test_initialization(self, temp_file):
-        """Should initialize with file path."""
-        exporter = FileExporter(temp_file)
-        assert exporter.filepath == temp_file
-    
-    def test_export_writes_file(self, temp_file):
-        """Should write spans to file."""
-        exporter = FileExporter(temp_file)
-        
-        spans = [
-            {"traceId": "t1", "spanId": "s1", "name": "span 1"},
-            {"traceId": "t1", "spanId": "s2", "name": "span 2"},
-        ]
-        
-        exporter.export(spans)
-        exporter.flush()
-        
-        with open(temp_file, "r") as f:
-            content = f.read()
-        
-        assert "span 1" in content or "s1" in content
-    
-    def test_export_multiple_batches(self, temp_file):
-        """Should append multiple batches."""
-        exporter = FileExporter(temp_file)
-        
-        exporter.export([{"name": "batch1"}])
-        exporter.export([{"name": "batch2"}])
-        exporter.flush()
-        
-        with open(temp_file, "r") as f:
-            content = f.read()
-        
-        # Both batches should be present
-        assert "batch1" in content or content.count("{") >= 2
+
+    def test_initialization(self, tmp_path):
+        """Should create the output directory."""
+        out = tmp_path / "traces"
+        FileExporter(output_dir=str(out))
+        assert out.is_dir()
+
+    def test_export_writes_file(self, tmp_path):
+        """Should write one JSON line per span, in a file per trace."""
+        exporter = FileExporter(output_dir=str(tmp_path))
+        _emit_span(exporter.get_otel_exporter(), "span 1")
+        files = list(tmp_path.glob("trace_*.jsonl"))
+        assert len(files) == 1
+        record = json.loads(files[0].read_text().splitlines()[0])
+        assert record["name"] == "span 1"
+
+    def test_export_multiple_batches(self, tmp_path):
+        """Should keep spans from separate exports."""
+        exporter = FileExporter(output_dir=str(tmp_path), one_file_per_trace=False)
+        _emit_span(exporter.get_otel_exporter(), "batch1")
+        _emit_span(exporter.get_otel_exporter(), "batch2")
+        content = "".join(f.read_text() for f in tmp_path.glob("*.jsonl"))
+        assert "batch1" in content and "batch2" in content
 
 
 class TestHTTPExporter:
